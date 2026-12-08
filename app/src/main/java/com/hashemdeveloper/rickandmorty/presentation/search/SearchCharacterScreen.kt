@@ -43,20 +43,31 @@ import com.hashemdeveloper.rickandmorty.ui.components.SearchInput
 fun SearchCharacterScreen(viewModel: SearchCharactersViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val characters = uiState.characters
+    val showInitialLoading = uiState.isLoading &&
+        searchQuery.isBlank() &&
+        characters == null
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            SearchInput(
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                query = searchQuery,
-                onQueryChanged = {
-                    viewModel.onSearchQueryChanged(it)
+            ) {
+                SearchInput(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    query = searchQuery,
+                    isLoading = uiState.isLoading,
+                    onQueryChanged = viewModel::onSearchQueryChanged
+                )
+                uiState.errorMessage?.let { message ->
+                    DisplayError(message = message)
                 }
-            )
+            }
         }
     ) { contentPadding ->
         Box(
@@ -64,18 +75,10 @@ fun SearchCharacterScreen(viewModel: SearchCharactersViewModel) {
                 .fillMaxSize()
                 .padding(contentPadding)
         ) {
-            when (val state = uiState) {
-                CharacterUIState.Initial,
-                CharacterUIState.Loading -> {
-                    DisplayLoading()
-                }
-                is CharacterUIState.Success -> {
-                    DisplayRickAndMartyData(data = state.data.results)
-                }
-
-                is CharacterUIState.Error -> {
-                    DisplayError(message = state.message)
-                }
+            if (characters != null) {
+                DisplayRickAndMartyData(data = characters.results)
+            } else if (showInitialLoading) {
+                DisplayLoading()
             }
         }
     }
@@ -252,34 +255,24 @@ private fun DisplayLoading() {
     Column(
         modifier = Modifier.fillMaxSize(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        content = {
-            CircularProgressIndicator()
-        }
-    )
+        verticalArrangement = Arrangement.Center
+    ) {
+        CircularProgressIndicator()
+    }
 }
 
-
 /**
- * Display an error message.
+ * Display an inline error message.
  */
 @Composable
 private fun DisplayError(message: String) {
-    Column(
+    Text(
         modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-        content = {
-            Text(
-                modifier = Modifier.semantics{
-                    contentDescription = message
-                },
-                style = MaterialTheme.typography.displayLarge,
-                color = MaterialTheme.colorScheme.error,
-                text = message
-            )
-        }
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+            .semantics { contentDescription = message },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error,
+        text = message
     )
 }
