@@ -10,7 +10,7 @@ import com.hashemdeveloper.rickandmorty.domain.models.Result as DomainResult
  * Mappers to
  */
 fun CharactersDto.toDomain(): Characters = Characters(
-    info = info.toDomain(),
+    info = info?.toDomain(),
     results = results.map { it.toDomain() },
 )
 

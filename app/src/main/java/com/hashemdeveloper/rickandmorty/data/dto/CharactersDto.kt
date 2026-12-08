@@ -7,7 +7,7 @@ package com.hashemdeveloper.rickandmorty.data.dto
  * @param results - a list of characters returned from the API.
  */
 data class CharactersDto(
-    val info: Info,
+    val info: Info ?= null,
     val results: List<Result>
 )
 
@@ -21,9 +21,9 @@ data class CharactersDto(
  */
 data class Info(
     val count: Int,
-    val next: String,
-    val pages: Int,
-    val prev: Any
+    val next: String ?= null,
+    val pages: Int ?= null,
+    val prev: Int ?= null
 )
 
 /**

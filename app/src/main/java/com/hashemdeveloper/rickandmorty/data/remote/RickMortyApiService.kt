@@ -16,8 +16,11 @@ interface RickMortyApiService {
      * @param name The name of the character to search for.
      * @return A [Response] containing a [CharactersDto] object with the search results
      */
-    @GET("/character/")
-    fun fetchCharacters(
-        @Query("name") name: String
+    @GET("character/")
+    suspend fun fetchCharacters(
+        @Query("name") name: String ?= null,
+        @Query("status") status: String ?= null,
+        @Query("gender") gender: String ?= null,
+        @Query("species") species: String ?= null,
     ): Response<CharactersDto>
 }

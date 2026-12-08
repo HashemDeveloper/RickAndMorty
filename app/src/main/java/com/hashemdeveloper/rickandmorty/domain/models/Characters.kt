@@ -1,5 +1,7 @@
 package com.hashemdeveloper.rickandmorty.domain.models
 
+import kotlinx.serialization.Serializable
+
 
 /**
  * data class for the response from the API.
@@ -8,7 +10,7 @@ package com.hashemdeveloper.rickandmorty.domain.models
  * @param results - a list of characters returned from the API.
  */
 data class Characters(
-    val info: Info,
+    val info: Info ?= null,
     val results: List<Result>
 )
 
@@ -22,9 +24,9 @@ data class Characters(
  */
 data class Info(
     val count: Int,
-    val next: String,
-    val pages: Int,
-    val prev: Any
+    val next: String ?= null,
+    val pages: Int ?= null,
+    val prev: Int ?= null
 )
 
 /**

@@ -15,12 +15,11 @@ class SearchCharacterRepositoryImpl @Inject constructor(
 ): SearchCharacterRepository {
 
 
-    /**
-     *
-     */
-    override suspend fun fetchCharacters(query: String?): Result<Characters> {
+    override suspend fun fetchCharacters(name: String?, status: String ?, gender: String ?,
+                                         species: String ?
+    ): Result<Characters> {
         try {
-            val response = api.fetchCharacters(query.orEmpty())
+            val response = api.fetchCharacters(name.orEmpty())
             return if (response.isSuccessful) {
                 val data = response.body()
                 if (data != null) {

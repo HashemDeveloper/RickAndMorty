@@ -36,5 +36,5 @@ object NetworkModule {
         return retrofit.create(RickMortyApiService::class.java)
     }
 
-    private const val BASE_URL = "https://rickandmortyapi.com/api"
+    private const val BASE_URL = "https://rickandmortyapi.com/api/"
 }
