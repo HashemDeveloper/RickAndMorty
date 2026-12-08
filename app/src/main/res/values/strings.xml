@@ -3,4 +3,6 @@
     <string name="species">Species</string>
     <string name="gender">Gender</string>
     <string name="status">Status</string>
+    <string name="search_characters">Characters</string>
+    <string name="clear_search">Clear</string>
 </resources>

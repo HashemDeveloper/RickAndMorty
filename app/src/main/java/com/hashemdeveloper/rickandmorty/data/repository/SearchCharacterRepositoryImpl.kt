@@ -19,7 +19,12 @@ class SearchCharacterRepositoryImpl @Inject constructor(
                                          species: String ?
     ): Result<Characters> {
         try {
-            val response = api.fetchCharacters(name.orEmpty())
+            val response = api.fetchCharacters(
+                name = name.orEmpty(),
+                status = status.orEmpty(),
+                gender = gender.orEmpty(),
+                species = species.orEmpty()
+            )
             return if (response.isSuccessful) {
                 val data = response.body()
                 if (data != null) {

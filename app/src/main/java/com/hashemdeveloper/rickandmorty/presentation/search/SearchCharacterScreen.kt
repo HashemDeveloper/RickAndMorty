@@ -1,11 +1,13 @@
 package com.hashemdeveloper.rickandmorty.presentation.search
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
@@ -13,6 +15,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,6 +33,7 @@ import com.hashemdeveloper.rickandmorty.domain.models.Result
 import com.hashemdeveloper.rickandmorty.ui.components.ActionButton
 import com.hashemdeveloper.rickandmorty.ui.components.InfoRow
 import com.hashemdeveloper.rickandmorty.ui.components.RickMortyImage
+import com.hashemdeveloper.rickandmorty.ui.components.SearchInput
 
 /**
  * Screen for searching characters.
@@ -38,18 +42,41 @@ import com.hashemdeveloper.rickandmorty.ui.components.RickMortyImage
 @Composable
 fun SearchCharacterScreen(viewModel: SearchCharactersViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
 
-    when (val state = uiState) {
-        CharacterUIState.Initial,
-        CharacterUIState.Loading -> {
-            DisplayLoading()
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        topBar = {
+            SearchInput(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                query = searchQuery,
+                onQueryChanged = {
+                    viewModel.onSearchQueryChanged(it)
+                }
+            )
         }
-        is CharacterUIState.Success -> {
-            DisplayRickAndMartyData(data = state.data.results)
-        }
+    ) { contentPadding ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(contentPadding)
+        ) {
+            when (val state = uiState) {
+                CharacterUIState.Initial,
+                CharacterUIState.Loading -> {
+                    DisplayLoading()
+                }
+                is CharacterUIState.Success -> {
+                    DisplayRickAndMartyData(data = state.data.results)
+                }
 
-        is CharacterUIState.Error -> {
-            DisplayError(message = state.message)
+                is CharacterUIState.Error -> {
+                    DisplayError(message = state.message)
+                }
+            }
         }
     }
 }
@@ -217,6 +244,9 @@ fun CharacterCard(
     }
 }
 
+/**
+ * Display a loading indicator.
+ */
 @Composable
 private fun DisplayLoading() {
     Column(
@@ -230,6 +260,9 @@ private fun DisplayLoading() {
 }
 
 
+/**
+ * Display an error message.
+ */
 @Composable
 private fun DisplayError(message: String) {
     Column(
