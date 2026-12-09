@@ -25,7 +25,6 @@ import com.hashemdeveloper.rickandmorty.utils.ActionConstant.ACTION_VIEW_DETAILS
 /**
  * Navigation for the app
  */
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun RickAndMortyNavigation() {
     val backstack = rememberNavBackStack(

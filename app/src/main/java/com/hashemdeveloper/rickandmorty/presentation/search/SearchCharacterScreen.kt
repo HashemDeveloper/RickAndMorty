@@ -1,7 +1,6 @@
 package com.hashemdeveloper.rickandmorty.presentation.search
 
 import androidx.compose.animation.AnimatedContentScope
-import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -52,7 +51,10 @@ import com.hashemdeveloper.rickandmorty.utils.ActionConstant.ACTION_VIEW_DETAILS
 
 /**
  * Screen for searching rickMartyCharacters.
+ *
+ * @param action The action to perform when an item is clicked.
  * @param viewModel The ViewModel for the search character screen.
+ * @param sharedTransitionScope The shared transition scope for animations.
  */
 @Composable
 fun SearchCharacterScreen(
@@ -217,7 +219,6 @@ private fun CharacterFilterDialog(
  * @param data The data to display.
  */
 @Composable
-@OptIn(ExperimentalSharedTransitionApi::class)
 private fun DisplayRickAndMartyData(
     data: List<Result>,
     action: Map<String, (Array<Any?>) -> Any?>,

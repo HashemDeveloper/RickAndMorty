@@ -1,6 +1,8 @@
 package com.hashemdeveloper.rickandmorty.presentation.search
 
 import com.hashemdeveloper.rickandmorty.domain.models.RickMartyCharacters
+import com.hashemdeveloper.rickandmorty.domain.models.CharacterFilterField
+import com.hashemdeveloper.rickandmorty.domain.models.CharacterSearchFilters
 import com.hashemdeveloper.rickandmorty.domain.models.Info
 import com.hashemdeveloper.rickandmorty.domain.models.Location
 import com.hashemdeveloper.rickandmorty.domain.models.Origin

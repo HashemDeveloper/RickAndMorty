@@ -1,8 +1,11 @@
 package com.hashemdeveloper.rickandmorty.presentation.details
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.hashemdeveloper.rickandmorty.domain.models.Location
 import com.hashemdeveloper.rickandmorty.domain.models.Origin
 import com.hashemdeveloper.rickandmorty.domain.models.Result as Character
@@ -17,7 +20,7 @@ class CharacterDetailsScreenTest {
 
     @Test
     fun characterDetails_displaysRequestedFieldsAndImage() {
-        val viewModel = CharacterDetailsViewModel(character(type = "Genius"))
+        val viewModel = createViewModel(character(type = "Genius"))
 
         composeRule.setContent {
             RickAndMortyTheme {
@@ -38,7 +41,7 @@ class CharacterDetailsScreenTest {
 
     @Test
     fun characterDetails_omitsTypeWhenBlank() {
-        val viewModel = CharacterDetailsViewModel(character(type = " "))
+        val viewModel = createViewModel(character(type = " "))
 
         composeRule.setContent {
             RickAndMortyTheme {
@@ -48,6 +51,34 @@ class CharacterDetailsScreenTest {
 
         composeRule.onNodeWithContentDescription("Type:  ").assertDoesNotExist()
         composeRule.onNodeWithText("Rick Sanchez").assertExists()
+    }
+
+    @Test
+    fun shareButton_reportsMissingImageAndAllowsRetry() {
+        val viewModel = createViewModel(character(type = "Genius").copy(image = ""))
+
+        composeRule.setContent {
+            RickAndMortyTheme {
+                CharacterDetailsScreen(viewModel)
+            }
+        }
+
+        composeRule.onNodeWithText("Share character").performClick()
+        composeRule.waitUntil(5_000) {
+            viewModel.shareUiState.value.error == CharacterShareError.IMAGE_UNAVAILABLE
+        }
+
+        composeRule.onNodeWithText("This character has no image to share.").assertExists()
+        composeRule.onNodeWithText("Share character").assertExists()
+    }
+
+    private fun createViewModel(character: Character): CharacterDetailsViewModel {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        return CharacterDetailsViewModel(
+            result = character,
+            applicationContext = context,
+            characterImageSharer = CharacterImageSharer(context)
+        )
     }
 
     private fun character(type: String) = Character(

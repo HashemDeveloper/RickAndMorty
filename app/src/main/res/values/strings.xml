@@ -12,4 +12,12 @@
     <string name="filter_apply">Apply</string>
     <string name="filter_cancel">Cancel</string>
     <string name="character_image_description">%1$s character</string>
+    <string name="character_name">Name</string>
+    <string name="share_character">Share character</string>
+    <string name="share_chooser_title">Share character</string>
+    <string name="share_preparing">Preparing image…</string>
+    <string name="share_error_image_unavailable">This character has no image to share.</string>
+    <string name="share_error_image_load">Couldn’t load the character image. Check your connection and try again.</string>
+    <string name="share_error_cache">Couldn’t prepare the image for sharing. Check available storage and try again.</string>
+    <string name="share_error_launch">No app is available to share this character.</string>
 </resources>
