@@ -34,38 +34,39 @@ class SearchCharacterRepositoryImplTest {
     fun fetchCharacters_successMapsAllFieldsAndForwardsFilters() = runBlocking {
         val dto = charactersDto()
         coEvery {
-            api.fetchCharacters("Rick", "Alive", "Male", "Human")
+            api.fetchCharacters("Rick", "Alive", "Male", "Human", "Scientist")
         } returns Response.success(dto)
 
         val result = repository.fetchCharacters(
             name = "Rick",
             status = "Alive",
             gender = "Male",
-            species = "Human"
+            species = "Human",
+            type = "Scientist"
         )
 
         assertEquals(Result.success(expectedCharacters()), result)
         coVerify(exactly = 1) {
-            api.fetchCharacters("Rick", "Alive", "Male", "Human")
+            api.fetchCharacters("Rick", "Alive", "Male", "Human", "Scientist")
         }
     }
 
     @Test
     fun fetchCharacters_nullFiltersAreForwardedAsEmptyStrings() = runBlocking {
         coEvery {
-            api.fetchCharacters("", "", "", "")
+            api.fetchCharacters("", "", "", "", "")
         } returns Response.success(CharactersDto(info = null, results = emptyList()))
 
         val result = repository.fetchCharacters()
 
         assertEquals(Result.success(RickMartyCharacters(info = null, results = emptyList())), result)
-        coVerify(exactly = 1) { api.fetchCharacters("", "", "", "") }
+        coVerify(exactly = 1) { api.fetchCharacters("", "", "", "", "") }
     }
 
     @Test
     fun fetchCharacters_successWithNullBodyReturnsFailure() = runBlocking {
         coEvery {
-            api.fetchCharacters(any(), any(), any(), any())
+            api.fetchCharacters(any(), any(), any(), any(), any())
         } returns Response.success<CharactersDto>(null)
 
         val result = repository.fetchCharacters()
@@ -77,7 +78,7 @@ class SearchCharacterRepositoryImplTest {
     @Test
     fun fetchCharacters_httpErrorIncludesStatusCode() = runBlocking {
         coEvery {
-            api.fetchCharacters(any(), any(), any(), any())
+            api.fetchCharacters(any(), any(), any(), any(), any())
         } returns Response.error(
             404,
             "Not Found".toResponseBody("text/plain".toMediaType())
@@ -93,7 +94,7 @@ class SearchCharacterRepositoryImplTest {
     fun fetchCharacters_apiExceptionReturnsFailure() = runBlocking {
         val exception = IllegalStateException("offline")
         coEvery {
-            api.fetchCharacters(any(), any(), any(), any())
+            api.fetchCharacters(any(), any(), any(), any(), any())
         } throws exception
 
         val result = repository.fetchCharacters()
@@ -105,7 +106,7 @@ class SearchCharacterRepositoryImplTest {
     fun fetchCharacters_cancellationExceptionIsRethrown() {
         val cancellation = CancellationException("cancelled")
         coEvery {
-            api.fetchCharacters(any(), any(), any(), any())
+            api.fetchCharacters(any(), any(), any(), any(), any())
         } throws cancellation
 
         val thrown = assertThrows(CancellationException::class.java) {

@@ -14,8 +14,14 @@ interface SearchCharacterRepository {
      * @param status The status of the character to filter rickMartyCharacters (optional).
      * @param gender The gender of the character to filter rickMartyCharacters (optional).
      * @param species The species of the character to filter rickMartyCharacters (optional).
+     * @param type The character type to filter rickMartyCharacters (optional).
      * @return A [Result] containing the [RickMartyCharacters] data or an error.
      */
-    suspend fun fetchCharacters(name: String? = null, status: String ?= null, gender: String ?= null,
-                                species: String ?= null): Result<RickMartyCharacters>
+    suspend fun fetchCharacters(
+        name: String? = null,
+        status: String? = null,
+        gender: String? = null,
+        species: String? = null,
+        type: String? = null
+    ): Result<RickMartyCharacters>
 }

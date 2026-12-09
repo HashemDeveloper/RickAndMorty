@@ -7,20 +7,31 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -32,7 +43,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import com.hashemdeveloper.rickandmorty.R
+import com.hashemdeveloper.rickandmorty.domain.models.CharacterFilterField
 import com.hashemdeveloper.rickandmorty.domain.models.Result
+import com.hashemdeveloper.rickandmorty.presentation.search.SearchCharactersViewModel.Companion.FILTER_OPTIONS
 import com.hashemdeveloper.rickandmorty.ui.components.RickMortyImage
 import com.hashemdeveloper.rickandmorty.ui.components.SearchInput
 import com.hashemdeveloper.rickandmorty.utils.ActionConstant.ACTION_VIEW_DETAILS
@@ -42,7 +55,6 @@ import com.hashemdeveloper.rickandmorty.utils.ActionConstant.ACTION_VIEW_DETAILS
  * @param viewModel The ViewModel for the search character screen.
  */
 @Composable
-@OptIn(ExperimentalSharedTransitionApi::class)
 fun SearchCharacterScreen(
     action: Map<String, (Array<Any?>) -> Any?>,
     viewModel: SearchCharactersViewModel,
@@ -50,8 +62,10 @@ fun SearchCharacterScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val filters by viewModel.filters.collectAsStateWithLifecycle()
     val animatedContentScope =
         if (sharedTransitionScope != null) LocalNavAnimatedContentScope.current else null
+    var filterDialogField by remember { mutableStateOf<CharacterFilterField?>(null) }
     val characters = uiState.rickMartyCharacters
     val showInitialLoading = uiState.isLoading &&
         searchQuery.isBlank() &&
@@ -76,6 +90,30 @@ fun SearchCharacterScreen(
                 uiState.errorMessage?.let { message ->
                     DisplayError(message = message)
                 }
+
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    items(FILTER_OPTIONS, key = { it.name }) { field ->
+                        val fieldLabel = when (field) {
+                            CharacterFilterField.STATUS -> stringResource(R.string.status)
+                            CharacterFilterField.SPECIES -> stringResource(R.string.species)
+                            CharacterFilterField.TYPE -> stringResource(R.string.type)
+                        }
+                        val selectedValue = filters.valueFor(field)
+                        FilterChip(
+                            selected = selectedValue != null,
+                            onClick = { filterDialogField = field },
+                            label = {
+                                Text(
+                                    text = selectedValue?.let { "$fieldLabel: $it" }
+                                        ?: fieldLabel
+                                )
+                            }
+                        )
+                    }
+                }
             }
         }
     ) { contentPadding ->
@@ -96,6 +134,81 @@ fun SearchCharacterScreen(
             }
         }
     }
+
+    filterDialogField?.let { field ->
+        CharacterFilterDialog(
+            field = field,
+            initialValue = filters.valueFor(field),
+            onDismiss = { filterDialogField = null },
+            onApply = { value ->
+                viewModel.onFilterChanged(field, value)
+                filterDialogField = null
+            }
+        )
+    }
+}
+
+@Composable
+private fun CharacterFilterDialog(
+    field: CharacterFilterField,
+    initialValue: String?,
+    onDismiss: () -> Unit,
+    onApply: (String?) -> Unit
+) {
+    val fieldLabel = when (field) {
+        CharacterFilterField.STATUS -> stringResource(R.string.status)
+        CharacterFilterField.SPECIES -> stringResource(R.string.species)
+        CharacterFilterField.TYPE -> stringResource(R.string.type)
+    }
+    var value by remember(field, initialValue) {
+        mutableStateOf(initialValue.orEmpty())
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(fieldLabel) },
+        text = {
+            if (field == CharacterFilterField.STATUS) {
+                Column {
+                    listOf(null, "Alive", "Dead", "Unknown").forEach { option ->
+                        val optionValue = option.orEmpty()
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { value = optionValue }
+                                .padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            RadioButton(
+                                selected = value == optionValue,
+                                onClick = { value = optionValue }
+                            )
+                            Text(text = option ?: stringResource(R.string.filter_all))
+                        }
+                    }
+                }
+            } else {
+                OutlinedTextField(
+                    value = value,
+                    onValueChange = { value = it },
+                    label = { Text(fieldLabel) },
+                    singleLine = true
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onApply(value.takeIf(String::isNotBlank)) }
+            ) {
+                Text(stringResource(R.string.filter_apply))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.filter_cancel))
+            }
+        }
+    )
 }
 
 /**

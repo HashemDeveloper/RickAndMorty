@@ -33,7 +33,7 @@ class SearchRickMartyCharactersViewModelTest {
         val characters = characters("Rick Sanchez", 1)
         val repository = mockk<SearchCharacterRepository>()
         coEvery {
-            repository.fetchCharacters(any(), any(), any(), any())
+            repository.fetchCharacters(any(), any(), any(), any(), any())
         } returns Result.success(characters)
 
         val viewModel = SearchCharactersViewModel(repository)
@@ -43,7 +43,7 @@ class SearchRickMartyCharactersViewModelTest {
         assertFalse(viewModel.uiState.value.isLoading)
         assertNull(viewModel.uiState.value.errorMessage)
         coVerify(exactly = 1) {
-            repository.fetchCharacters(null, null, null, null)
+            repository.fetchCharacters(null, null, null, null, null)
         }
     }
 
@@ -54,7 +54,7 @@ class SearchRickMartyCharactersViewModelTest {
         val pendingResult = CompletableDeferred<Result<RickMartyCharacters>>()
         val repository = mockk<SearchCharacterRepository>()
         coEvery {
-            repository.fetchCharacters(any(), any(), any(), any())
+            repository.fetchCharacters(any(), any(), any(), any(), any())
         } coAnswers {
             when (firstArg<String?>()) {
                 null -> Result.success(original)
@@ -81,7 +81,7 @@ class SearchRickMartyCharactersViewModelTest {
         assertFalse(viewModel.uiState.value.isLoading)
         assertNull(viewModel.uiState.value.errorMessage)
         coVerify(exactly = 1) {
-            repository.fetchCharacters("Rick", null, null, null)
+            repository.fetchCharacters("Rick", null, null, null, null)
         }
     }
 
@@ -90,7 +90,7 @@ class SearchRickMartyCharactersViewModelTest {
         val original = characters("Rick Sanchez", 1)
         val repository = mockk<SearchCharacterRepository>()
         coEvery {
-            repository.fetchCharacters(any(), any(), any(), any())
+            repository.fetchCharacters(any(), any(), any(), any(), any())
         } coAnswers {
             if (firstArg<String?>() == null) {
                 Result.success(original)
@@ -115,7 +115,7 @@ class SearchRickMartyCharactersViewModelTest {
         val original = characters("Rick Sanchez", 1)
         val repository = mockk<SearchCharacterRepository>()
         coEvery {
-            repository.fetchCharacters(any(), any(), any(), any())
+            repository.fetchCharacters(any(), any(), any(), any(), any())
         } coAnswers {
             if (firstArg<String?>() == null) {
                 Result.success(original)
@@ -139,7 +139,7 @@ class SearchRickMartyCharactersViewModelTest {
     fun failureWithoutMessageUsesFallback() = runTest {
         val repository = mockk<SearchCharacterRepository>()
         coEvery {
-            repository.fetchCharacters(any(), any(), any(), any())
+            repository.fetchCharacters(any(), any(), any(), any(), any())
         } returns Result.failure(Throwable())
 
         val viewModel = SearchCharactersViewModel(repository)
@@ -157,7 +157,7 @@ class SearchRickMartyCharactersViewModelTest {
         var oldRequestCancelled = false
         val repository = mockk<SearchCharacterRepository>()
         coEvery {
-            repository.fetchCharacters(any(), any(), any(), any())
+            repository.fetchCharacters(any(), any(), any(), any(), any())
         } coAnswers {
             when (firstArg<String?>()) {
                 null -> Result.success(original)
@@ -191,7 +191,7 @@ class SearchRickMartyCharactersViewModelTest {
         val characters = characters("Rick Sanchez", 1)
         val repository = mockk<SearchCharacterRepository>()
         coEvery {
-            repository.fetchCharacters(any(), any(), any(), any())
+            repository.fetchCharacters(any(), any(), any(), any(), any())
         } returns Result.success(characters)
 
         val viewModel = SearchCharactersViewModel(repository)
@@ -200,9 +200,39 @@ class SearchRickMartyCharactersViewModelTest {
         runCurrent()
 
         coVerify(exactly = 1) {
-            repository.fetchCharacters(null, null, null, null)
+            repository.fetchCharacters(null, null, null, null, null)
         }
         assertEquals(characters, viewModel.uiState.value.rickMartyCharacters)
+    }
+
+    @Test
+    fun selectedFiltersAreCombinedAndPassedToRepository() = runTest {
+        val characters = characters("Rick Sanchez", 1)
+        val repository = mockk<SearchCharacterRepository>()
+        coEvery {
+            repository.fetchCharacters(any(), any(), any(), any(), any())
+        } returns Result.success(characters)
+
+        val viewModel = SearchCharactersViewModel(repository)
+        runCurrent()
+        viewModel.onSearchQueryChanged("Rick")
+        viewModel.onFilterChanged(CharacterFilterField.STATUS, "Alive")
+        viewModel.onFilterChanged(CharacterFilterField.SPECIES, "Human")
+        viewModel.onFilterChanged(CharacterFilterField.TYPE, "Scientist")
+        advanceTimeBy(300)
+        runCurrent()
+
+        assertEquals(
+            CharacterSearchFilters(
+                status = "Alive",
+                species = "Human",
+                type = "Scientist"
+            ),
+            viewModel.filters.value
+        )
+        coVerify(exactly = 1) {
+            repository.fetchCharacters("Rick", "Alive", null, "Human", "Scientist")
+        }
     }
 
     private fun characters(name: String, id: Int) = RickMartyCharacters(

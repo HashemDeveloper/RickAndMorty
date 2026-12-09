@@ -22,5 +22,6 @@ interface RickMortyApiService {
         @Query("status") status: String ?= null,
         @Query("gender") gender: String ?= null,
         @Query("species") species: String ?= null,
+        @Query("type") type: String ?= null,
     ): Response<CharactersDto>
 }

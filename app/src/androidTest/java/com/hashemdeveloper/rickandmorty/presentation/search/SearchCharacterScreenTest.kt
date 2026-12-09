@@ -250,6 +250,22 @@ class SearchCharacterScreenTest {
         composeRule.onNodeWithText("Rick Sanchez").assertDoesNotExist()
     }
 
+    @Test
+    fun statusFilterDialog_appliesSelectedValue() {
+        val viewModel = createViewModel {
+            kotlin.Result.success(characters(character()))
+        }
+
+        composeRule.setContent { ThemedScreen(viewModel) }
+        waitUntil(viewModel) { it.rickMartyCharacters != null && !it.isLoading }
+
+        composeRule.onNodeWithText("Status").performClick()
+        composeRule.onNodeWithText("Dead").performClick()
+        composeRule.onNodeWithText("Apply").performClick()
+        composeRule.waitUntil(5_000) { viewModel.filters.value.status == "Dead" }
+        composeRule.onNodeWithText("Status: Dead").assertExists()
+    }
+
     private fun createViewModel(
         fetch: suspend (String?) -> kotlin.Result<RickMartyCharacters>
     ): SearchCharactersViewModel {
@@ -258,7 +274,8 @@ class SearchCharacterScreenTest {
                 name: String?,
                 status: String?,
                 gender: String?,
-                species: String?
+                species: String?,
+                type: String?
             ): kotlin.Result<RickMartyCharacters> = fetch(name)
         }
         val viewModel = SearchCharactersViewModel(repository)

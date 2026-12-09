@@ -8,5 +8,8 @@
     <string name="origin">Origin</string>
     <string name="type">Type</string>
     <string name="created">Created</string>
+    <string name="filter_all">All</string>
+    <string name="filter_apply">Apply</string>
+    <string name="filter_cancel">Cancel</string>
     <string name="character_image_description">%1$s character</string>
 </resources>
