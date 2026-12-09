@@ -3,6 +3,9 @@ package com.hashemdeveloper.rickandmorty.presentation.details
 import android.content.Context
 import android.net.Uri
 import com.hashemdeveloper.rickandmorty.R
+import com.hashemdeveloper.rickandmorty.domain.models.CharacterImageShareException
+import com.hashemdeveloper.rickandmorty.domain.models.CharacterShareError
+import com.hashemdeveloper.rickandmorty.domain.models.CharacterShareEvent
 import com.hashemdeveloper.rickandmorty.domain.models.Location
 import com.hashemdeveloper.rickandmorty.domain.models.Origin
 import com.hashemdeveloper.rickandmorty.domain.models.Result as Character
