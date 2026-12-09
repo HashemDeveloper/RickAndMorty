@@ -15,14 +15,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 import com.hashemdeveloper.rickandmorty.R
 import com.hashemdeveloper.rickandmorty.ui.components.InfoRow
 
@@ -38,6 +41,13 @@ fun CharacterDetailsScreen(
     sharedTransitionScope: SharedTransitionScope? = null
 ) {
     val character = viewModel.result
+    val context = LocalContext.current
+    val imageRequest = remember(context, character.image) {
+        ImageRequest.Builder(context)
+            .data(character.image)
+            .crossfade(true)
+            .build()
+    }
     val animatedContentScope: AnimatedContentScope? =
         if (sharedTransitionScope != null) LocalNavAnimatedContentScope.current else null
     val baseImageModifier = Modifier
@@ -63,6 +73,7 @@ fun CharacterDetailsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(16.dp)
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -76,12 +87,12 @@ fun CharacterDetailsScreen(
             )
 
             AsyncImage(
-                model = character.image,
+                model = imageRequest,
                 contentDescription = stringResource(
                     R.string.character_image_description,
                     character.name
                 ),
-                contentScale = ContentScale.Crop,
+                contentScale = ContentScale.Fit,
                 modifier = imageModifier
             )
 

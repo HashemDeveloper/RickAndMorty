@@ -9,8 +9,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import coil.request.ImageRequest
 
 /**
  * A composable function that displays a Rick and Morty character image.
@@ -29,6 +31,13 @@ fun RickMortyImage(
     imageAspectRatio: Float = 1f,
     contentDescription: String? = null
 ) {
+    val context = LocalContext.current
+    val imageRequest = remember(context, imageUrl) {
+        ImageRequest.Builder(context)
+            .data(imageUrl)
+            .crossfade(true)
+            .build()
+    }
     val colorFilter = remember(isDead) {
         if (isDead) {
             ColorFilter.colorMatrix(
@@ -42,9 +51,9 @@ fun RickMortyImage(
     }
 
     AsyncImage(
-        model = imageUrl,
+        model = imageRequest,
         contentDescription = contentDescription,
-        contentScale = ContentScale.Crop,
+        contentScale = ContentScale.Fit,
         colorFilter = colorFilter,
         modifier = modifier
             .aspectRatio(imageAspectRatio)
