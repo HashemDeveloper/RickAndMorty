@@ -1,10 +1,12 @@
 package com.hashemdeveloper.rickandmorty.presentation.search
 
+import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -28,9 +30,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import com.hashemdeveloper.rickandmorty.R
 import com.hashemdeveloper.rickandmorty.domain.models.Result
-import com.hashemdeveloper.rickandmorty.ui.components.InfoRow
 import com.hashemdeveloper.rickandmorty.ui.components.RickMortyImage
 import com.hashemdeveloper.rickandmorty.ui.components.SearchInput
 import com.hashemdeveloper.rickandmorty.utils.ActionConstant.ACTION_VIEW_DETAILS
@@ -40,12 +42,16 @@ import com.hashemdeveloper.rickandmorty.utils.ActionConstant.ACTION_VIEW_DETAILS
  * @param viewModel The ViewModel for the search character screen.
  */
 @Composable
+@OptIn(ExperimentalSharedTransitionApi::class)
 fun SearchCharacterScreen(
     action: Map<String, (Array<Any?>) -> Any?>,
-    viewModel: SearchCharactersViewModel
+    viewModel: SearchCharactersViewModel,
+    sharedTransitionScope: SharedTransitionScope? = null
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
+    val animatedContentScope =
+        if (sharedTransitionScope != null) LocalNavAnimatedContentScope.current else null
     val characters = uiState.rickMartyCharacters
     val showInitialLoading = uiState.isLoading &&
         searchQuery.isBlank() &&
@@ -79,9 +85,14 @@ fun SearchCharacterScreen(
                 .padding(contentPadding)
         ) {
             if (characters != null) {
-                DisplayRickAndMartyData(data = characters.results, action = action)
-            } else if (showInitialLoading) {
-                DisplayLoading()
+                    DisplayRickAndMartyData(
+                        data = characters.results,
+                        action = action,
+                        sharedTransitionScope = sharedTransitionScope,
+                        animatedContentScope = animatedContentScope
+                    )
+                } else if (showInitialLoading) {
+                    DisplayLoading()
             }
         }
     }
@@ -93,9 +104,12 @@ fun SearchCharacterScreen(
  * @param data The data to display.
  */
 @Composable
+@OptIn(ExperimentalSharedTransitionApi::class)
 private fun DisplayRickAndMartyData(
     data: List<Result>,
-    action: Map<String, (Array<Any?>) -> Any?>
+    action: Map<String, (Array<Any?>) -> Any?>,
+    sharedTransitionScope: SharedTransitionScope?,
+    animatedContentScope: AnimatedContentScope?
 ) {
     LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -104,7 +118,9 @@ private fun DisplayRickAndMartyData(
             items(data, key = {it.id}) { item ->
                 CharacterCard(
                     character = item,
-                    action = action
+                    action = action,
+                    sharedTransitionScope = sharedTransitionScope,
+                    animatedContentScope = animatedContentScope
                 )
             }
         }
@@ -121,7 +137,9 @@ private fun DisplayRickAndMartyData(
 fun CharacterCard(
     modifier: Modifier = Modifier,
     character: Result,
-    action: Map<String, (Array<Any?>) -> Any?>
+    action: Map<String, (Array<Any?>) -> Any?>,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedContentScope: AnimatedContentScope? = null
 ) {
     val isDead = character.status.equals("dead", ignoreCase = true)
 
@@ -141,64 +159,36 @@ fun CharacterCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = character.name,
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.semantics {
-                            heading()
-                        }
-                    )
+            Text(
+                text = character.name,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() }
+            )
 
-                    if (character.species.isNotEmpty()) {
-                        InfoRow(
-                            label = stringResource(R.string.species),
-                            value = character.species
+            val baseImageModifier = Modifier.fillMaxWidth()
+            val imageModifier =
+                if (sharedTransitionScope != null && animatedContentScope != null) {
+                    with(sharedTransitionScope) {
+                        baseImageModifier.sharedElement(
+                            rememberSharedContentState(key = character.id),
+                            animatedVisibilityScope = animatedContentScope
                         )
                     }
-
-                    if (character.gender.isNotEmpty()) {
-                        InfoRow(
-                            label = stringResource(R.string.gender),
-                            value = character.gender
-                        )
-                    }
-
-                    if (character.status.isNotEmpty()) {
-                        InfoRow(
-                            label = stringResource(R.string.status),
-                            value = character.status,
-                            valueColor = if (isDead) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.onSurface
-                            }
-                        )
-                    }
-
-                    if (character.type.isNotBlank()) {
-                        InfoRow(
-                            label = "Type",
-                            value = character.type
-                        )
-                    }
+                } else {
+                    baseImageModifier
                 }
 
-                RickMortyImage(
-                    imageUrl = character.image,
-                    isDead = isDead,
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            RickMortyImage(
+                imageUrl = character.image,
+                isDead = isDead,
+                imageAspectRatio = 5f / 3f,
+                contentDescription = stringResource(
+                    R.string.character_image_description,
+                    character.name
+                ),
+                modifier = imageModifier
+            )
         }
     }
 }

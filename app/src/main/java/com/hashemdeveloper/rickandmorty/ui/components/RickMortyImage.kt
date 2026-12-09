@@ -18,12 +18,16 @@ import coil.compose.AsyncImage
  *
  * @param imageUrl The URL of the character image to display.
  * @param isDead A boolean indicating whether the character is dead. If true, the image is displayed in grayscale.
+ * @param imageAspectRatio The width-to-height ratio used to size the image.
+ * @param contentDescription An optional accessibility description for the image.
  */
 @Composable
 fun RickMortyImage(
     modifier: Modifier = Modifier,
     imageUrl: String,
-    isDead: Boolean
+    isDead: Boolean,
+    imageAspectRatio: Float = 1f,
+    contentDescription: String? = null
 ) {
     val colorFilter = remember(isDead) {
         if (isDead) {
@@ -39,11 +43,11 @@ fun RickMortyImage(
 
     AsyncImage(
         model = imageUrl,
-        contentDescription = null,
+        contentDescription = contentDescription,
         contentScale = ContentScale.Crop,
         colorFilter = colorFilter,
         modifier = modifier
-            .aspectRatio(1f)
+            .aspectRatio(imageAspectRatio)
             .clip(RoundedCornerShape(16.dp))
     )
 }

@@ -170,7 +170,7 @@ class SearchCharacterScreenTest {
     }
 
     @Test
-    fun populatedCharacter_displaysDetailsAndActionButtons() {
+    fun populatedCharacter_displaysNameAndImageOnly() {
         val viewModel = createViewModel {
             kotlin.Result.success(characters(character()))
         }
@@ -179,16 +179,17 @@ class SearchCharacterScreenTest {
         waitUntil(viewModel) { it.rickMartyCharacters != null && !it.isLoading }
 
         composeRule.onNodeWithText("Rick Sanchez").assertExists()
-        composeRule.onNodeWithContentDescription("Species: Human").assertExists()
-        composeRule.onNodeWithContentDescription("Gender: Male").assertExists()
-        composeRule.onNodeWithContentDescription("Status: Alive").assertExists()
+        composeRule.onNodeWithContentDescription("Rick Sanchez character").assertExists()
+        composeRule.onNodeWithContentDescription("Species: Human").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Gender: Male").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Status: Alive").assertDoesNotExist()
         composeRule.onNodeWithContentDescription("View origin details for Rick Sanchez, Earth")
-            .assertExists()
+            .assertDoesNotExist()
         composeRule.onNodeWithContentDescription(
             "View location details for Rick Sanchez, Citadel of Ricks"
-        ).assertExists()
+        ).assertDoesNotExist()
         composeRule.onNodeWithContentDescription("View 2 episodes featuring Rick Sanchez")
-            .assertExists()
+            .assertDoesNotExist()
     }
 
     @Test
@@ -223,7 +224,7 @@ class SearchCharacterScreenTest {
     }
 
     @Test
-    fun deadCharacter_rendersWithItsNameAndStatus() {
+    fun deadCharacter_rendersWithItsNameAndImageWithoutStatus() {
         val viewModel = createViewModel {
             kotlin.Result.success(characters(character(status = "Dead")))
         }
@@ -232,7 +233,8 @@ class SearchCharacterScreenTest {
         waitUntil(viewModel) { it.rickMartyCharacters != null && !it.isLoading }
 
         composeRule.onNodeWithText("Rick Sanchez").assertExists()
-        composeRule.onNodeWithContentDescription("Status: Dead").assertExists()
+        composeRule.onNodeWithContentDescription("Rick Sanchez character").assertExists()
+        composeRule.onNodeWithContentDescription("Status: Dead").assertDoesNotExist()
     }
 
     @Test

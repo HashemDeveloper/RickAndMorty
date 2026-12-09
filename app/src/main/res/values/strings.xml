@@ -5,4 +5,8 @@
     <string name="status">Status</string>
     <string name="search_characters">Characters</string>
     <string name="clear_search">Clear</string>
+    <string name="origin">Origin</string>
+    <string name="type">Type</string>
+    <string name="created">Created</string>
+    <string name="character_image_description">%1$s character</string>
 </resources>
