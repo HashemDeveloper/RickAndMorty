@@ -2,13 +2,13 @@ package com.hashemdeveloper.rickandmorty.data.repository
 
 import com.hashemdeveloper.rickandmorty.data.dto.toDomain
 import com.hashemdeveloper.rickandmorty.data.remote.RickMortyApiService
-import com.hashemdeveloper.rickandmorty.domain.models.Characters
+import com.hashemdeveloper.rickandmorty.domain.models.RickMartyCharacters
 import com.hashemdeveloper.rickandmorty.domain.repository.SearchCharacterRepository
 import kotlinx.coroutines.CancellationException
 import javax.inject.Inject
 
 /**
- * Repository implementation for fetching characters based on a search query.
+ * Repository implementation for fetching rickMartyCharacters based on a search query.
  */
 class SearchCharacterRepositoryImpl @Inject constructor(
     private val api: RickMortyApiService
@@ -17,7 +17,7 @@ class SearchCharacterRepositoryImpl @Inject constructor(
 
     override suspend fun fetchCharacters(name: String?, status: String ?, gender: String ?,
                                          species: String ?
-    ): Result<Characters> {
+    ): Result<RickMartyCharacters> {
         try {
             val response = api.fetchCharacters(
                 name = name.orEmpty(),
@@ -33,7 +33,7 @@ class SearchCharacterRepositoryImpl @Inject constructor(
                     Result.failure(Throwable("Response body is null"))
                 }
             } else {
-                Result.failure(Throwable("Error fetching characters: ${response.code()} ${response.message()}"))
+                Result.failure(Throwable("Error fetching rickMartyCharacters: ${response.code()} ${response.message()}"))
             }
         } catch (ex: Exception) {
             if (ex is CancellationException) {

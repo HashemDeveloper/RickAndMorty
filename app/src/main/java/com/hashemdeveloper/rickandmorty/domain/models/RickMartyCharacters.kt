@@ -7,9 +7,10 @@ import kotlinx.serialization.Serializable
  * data class for the response from the API.
  *
  * @param info - contains information about the response, such as the number of results and pages.
- * @param results - a list of characters returned from the API.
+ * @param results - a list of rickMartyCharacters returned from the API.
  */
-data class Characters(
+@Serializable
+data class RickMartyCharacters(
     val info: Info ?= null,
     val results: List<Result>
 )
@@ -22,6 +23,7 @@ data class Characters(
  * @param pages - the total number of pages available.
  * @param prev - the URL for the previous page of results.
  */
+@Serializable
 data class Info(
     val count: Int,
     val next: String ?= null,
@@ -35,6 +37,7 @@ data class Info(
  * @param name - the name of the location.
  * @param url - the URL of the location.
  */
+@Serializable
 data class Location(
     val name: String,
     val url: String
@@ -46,6 +49,7 @@ data class Location(
  * @param name - the name of the origin.
  * @param url - the URL of the origin.
  */
+@Serializable
 data class Origin(
     val name: String,
     val url: String
@@ -67,6 +71,7 @@ data class Origin(
  * @param type - the type of the character.
  * @param url - the URL of the character.
  */
+@Serializable
 data class Result(
     val created: String,
     val episode: List<String>,

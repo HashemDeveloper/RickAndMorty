@@ -1,5 +1,6 @@
 package com.hashemdeveloper.rickandmorty.presentation.search
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +14,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -30,20 +30,23 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.hashemdeveloper.rickandmorty.R
 import com.hashemdeveloper.rickandmorty.domain.models.Result
-import com.hashemdeveloper.rickandmorty.ui.components.ActionButton
 import com.hashemdeveloper.rickandmorty.ui.components.InfoRow
 import com.hashemdeveloper.rickandmorty.ui.components.RickMortyImage
 import com.hashemdeveloper.rickandmorty.ui.components.SearchInput
+import com.hashemdeveloper.rickandmorty.utils.ActionConstant.ACTION_VIEW_DETAILS
 
 /**
- * Screen for searching characters.
+ * Screen for searching rickMartyCharacters.
  * @param viewModel The ViewModel for the search character screen.
  */
 @Composable
-fun SearchCharacterScreen(viewModel: SearchCharactersViewModel) {
+fun SearchCharacterScreen(
+    action: Map<String, (Array<Any?>) -> Any?>,
+    viewModel: SearchCharactersViewModel
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
-    val characters = uiState.characters
+    val characters = uiState.rickMartyCharacters
     val showInitialLoading = uiState.isLoading &&
         searchQuery.isBlank() &&
         characters == null
@@ -76,7 +79,7 @@ fun SearchCharacterScreen(viewModel: SearchCharactersViewModel) {
                 .padding(contentPadding)
         ) {
             if (characters != null) {
-                DisplayRickAndMartyData(data = characters.results)
+                DisplayRickAndMartyData(data = characters.results, action = action)
             } else if (showInitialLoading) {
                 DisplayLoading()
             }
@@ -90,21 +93,18 @@ fun SearchCharacterScreen(viewModel: SearchCharactersViewModel) {
  * @param data The data to display.
  */
 @Composable
-private fun DisplayRickAndMartyData(data: List<Result>) {
-    LazyColumn(modifier = Modifier.fillMaxSize(),
+private fun DisplayRickAndMartyData(
+    data: List<Result>,
+    action: Map<String, (Array<Any?>) -> Any?>
+) {
+    LazyColumn(modifier = Modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         content = {
             items(data, key = {it.id}) { item ->
-                CharacterCard(character = item,
-                    onOriginClick = { url ->
-                        //TODO
-                    },
-                    onLocationClick = { url ->
-                        //TODO
-                    },
-                    onEpisodesClick = { url ->
-                        //TODO
-                    }
+                CharacterCard(
+                    character = item,
+                    action = action
                 )
             }
         }
@@ -116,22 +116,20 @@ private fun DisplayRickAndMartyData(data: List<Result>) {
  *
  * @param modifier The modifier to be applied to the card.
  * @param character The character to display.
- * @param onOriginClick Callback for when the origin is clicked.
- * @param onLocationClick Callback for when the location is clicked.
- * @param onEpisodesClick Callback for when the episodes are clicked.
  */
 @Composable
 fun CharacterCard(
     modifier: Modifier = Modifier,
     character: Result,
-    onOriginClick: (String) -> Unit,
-    onLocationClick: (String) -> Unit,
-    onEpisodesClick: (List<String>) -> Unit
+    action: Map<String, (Array<Any?>) -> Any?>
 ) {
     val isDead = character.status.equals("dead", ignoreCase = true)
 
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth()
+            .clickable {
+                action[ACTION_VIEW_DETAILS]!!.invoke(arrayOf(character))
+        },
         shape = MaterialTheme.shapes.large,
         elevation = CardDefaults.cardElevation(
             defaultElevation = 4.dp
@@ -199,48 +197,6 @@ fun CharacterCard(
                     imageUrl = character.image,
                     isDead = isDead,
                     modifier = Modifier.weight(1f)
-                )
-            }
-
-            HorizontalDivider()
-
-
-            if (character.origin.url.isNotEmpty() && character.origin.name.isNotEmpty()) {
-                ActionButton(
-                    text = "Origin: ${character.origin.name}",
-                    accessibilityLabel =
-                        "View origin details for ${character.name}, " +
-                                character.origin.name,
-                    enabled = character.origin.url.isNotBlank(),
-                    onClick = {
-                        onOriginClick(character.origin.url)
-                    }
-                )
-            }
-
-            if (character.location.url.isNotEmpty() && character.location.name.isNotEmpty()) {
-                ActionButton(
-                    text = "Location: ${character.location.name}",
-                    accessibilityLabel =
-                        "View location details for ${character.name}, " +
-                                character.location.name,
-                    enabled = character.location.url.isNotBlank(),
-                    onClick = {
-                        onLocationClick(character.location.url)
-                    }
-                )
-            }
-
-            if (character.episode.isNotEmpty()) {
-                ActionButton(
-                    text = "Episodes (${character.episode.size})",
-                    accessibilityLabel =
-                        "View ${character.episode.size} episodes " +
-                                "featuring ${character.name}",
-                    enabled = true,
-                    onClick = {
-                        onEpisodesClick(character.episode)
-                    }
                 )
             }
         }

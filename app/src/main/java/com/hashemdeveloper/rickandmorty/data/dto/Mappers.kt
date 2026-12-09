@@ -1,6 +1,6 @@
 package com.hashemdeveloper.rickandmorty.data.dto
 
-import com.hashemdeveloper.rickandmorty.domain.models.Characters
+import com.hashemdeveloper.rickandmorty.domain.models.RickMartyCharacters
 import com.hashemdeveloper.rickandmorty.domain.models.Info as DomainInfo
 import com.hashemdeveloper.rickandmorty.domain.models.Location as DomainLocation
 import com.hashemdeveloper.rickandmorty.domain.models.Origin as DomainOrigin
@@ -9,7 +9,7 @@ import com.hashemdeveloper.rickandmorty.domain.models.Result as DomainResult
 /**
  * Mappers to
  */
-fun CharactersDto.toDomain(): Characters = Characters(
+fun CharactersDto.toDomain(): RickMartyCharacters = RickMartyCharacters(
     info = info?.toDomain(),
     results = results.map { it.toDomain() },
 )

@@ -1,6 +1,8 @@
 package com.hashemdeveloper.rickandmorty.core.navigation.routes
 
 import androidx.navigation3.runtime.NavKey
+import com.hashemdeveloper.rickandmorty.domain.models.Result
+import com.hashemdeveloper.rickandmorty.domain.models.RickMartyCharacters
 import kotlinx.serialization.Serializable
 
 /**
@@ -13,4 +15,11 @@ sealed interface AppRoutes: NavKey {
      */
     @Serializable
     data object Characters: AppRoutes
+    @Serializable
+    data class CharacterDetails(
+        val details: Result
+    ): AppRoutes {
+
+
+    }
 }

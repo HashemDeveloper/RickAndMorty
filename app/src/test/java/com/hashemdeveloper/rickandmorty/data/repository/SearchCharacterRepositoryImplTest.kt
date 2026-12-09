@@ -6,7 +6,7 @@ import com.hashemdeveloper.rickandmorty.data.dto.Location as LocationDto
 import com.hashemdeveloper.rickandmorty.data.dto.Origin as OriginDto
 import com.hashemdeveloper.rickandmorty.data.dto.Result as ResultDto
 import com.hashemdeveloper.rickandmorty.data.remote.RickMortyApiService
-import com.hashemdeveloper.rickandmorty.domain.models.Characters
+import com.hashemdeveloper.rickandmorty.domain.models.RickMartyCharacters
 import com.hashemdeveloper.rickandmorty.domain.models.Info
 import com.hashemdeveloper.rickandmorty.domain.models.Location
 import com.hashemdeveloper.rickandmorty.domain.models.Origin
@@ -58,7 +58,7 @@ class SearchCharacterRepositoryImplTest {
 
         val result = repository.fetchCharacters()
 
-        assertEquals(Result.success(Characters(info = null, results = emptyList())), result)
+        assertEquals(Result.success(RickMartyCharacters(info = null, results = emptyList())), result)
         coVerify(exactly = 1) { api.fetchCharacters("", "", "", "") }
     }
 
@@ -135,7 +135,7 @@ class SearchCharacterRepositoryImplTest {
         )
     )
 
-    private fun expectedCharacters() = Characters(
+    private fun expectedCharacters() = RickMartyCharacters(
         info = Info(count = 1, next = "next", pages = 2, prev = 1),
         results = listOf(
             CharacterResult(

@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.hashemdeveloper.rickandmorty.domain.repository.SearchCharacterRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,9 +17,9 @@ import javax.inject.Inject
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * ViewModel for searching characters.
+ * ViewModel for searching rickMartyCharacters.
  *
- * @param searchCharacterRepository - the repository for searching characters.
+ * @param searchCharacterRepository - the repository for searching rickMartyCharacters.
  */
 @HiltViewModel
 class SearchCharactersViewModel @Inject constructor(
@@ -63,7 +62,7 @@ class SearchCharactersViewModel @Inject constructor(
                         onSuccess = { characters ->
                             _uiState.update { currentState ->
                                 currentState.copy(
-                                    characters = characters,
+                                    rickMartyCharacters = characters,
                                     isLoading = false,
                                     errorMessage = null
                                 )
@@ -74,7 +73,7 @@ class SearchCharactersViewModel @Inject constructor(
                                 ?.takeIf { it.contains("404") }
                                 ?.let { "Not found" }
                                 ?: error.message
-                                ?: "Unable to load characters"
+                                ?: "Unable to load rickMartyCharacters"
 
                             _uiState.update { currentState ->
                                 currentState.copy(

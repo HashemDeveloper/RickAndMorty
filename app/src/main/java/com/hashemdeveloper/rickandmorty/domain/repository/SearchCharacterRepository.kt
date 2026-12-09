@@ -1,21 +1,21 @@
 package com.hashemdeveloper.rickandmorty.domain.repository
 
-import com.hashemdeveloper.rickandmorty.domain.models.Characters
+import com.hashemdeveloper.rickandmorty.domain.models.RickMartyCharacters
 
 /**
- * Repository interface for searching characters.
+ * Repository interface for searching rickMartyCharacters.
  */
 interface SearchCharacterRepository {
 
     /**
-     * Fetches characters based on the provided name.
+     * Fetches rickMartyCharacters based on the provided name.
      *
-     * @param name The name of the character to filter characters.
-     * @param status The status of the character to filter characters (optional).
-     * @param gender The gender of the character to filter characters (optional).
-     * @param species The species of the character to filter characters (optional).
-     * @return A [Result] containing the [Characters] data or an error.
+     * @param name The name of the character to filter rickMartyCharacters.
+     * @param status The status of the character to filter rickMartyCharacters (optional).
+     * @param gender The gender of the character to filter rickMartyCharacters (optional).
+     * @param species The species of the character to filter rickMartyCharacters (optional).
+     * @return A [Result] containing the [RickMartyCharacters] data or an error.
      */
     suspend fun fetchCharacters(name: String? = null, status: String ?= null, gender: String ?= null,
-                                species: String ?= null): Result<Characters>
+                                species: String ?= null): Result<RickMartyCharacters>
 }

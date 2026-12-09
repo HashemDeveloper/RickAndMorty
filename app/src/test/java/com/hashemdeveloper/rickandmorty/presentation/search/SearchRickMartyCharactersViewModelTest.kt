@@ -1,6 +1,6 @@
 package com.hashemdeveloper.rickandmorty.presentation.search
 
-import com.hashemdeveloper.rickandmorty.domain.models.Characters
+import com.hashemdeveloper.rickandmorty.domain.models.RickMartyCharacters
 import com.hashemdeveloper.rickandmorty.domain.models.Info
 import com.hashemdeveloper.rickandmorty.domain.models.Location
 import com.hashemdeveloper.rickandmorty.domain.models.Origin
@@ -23,7 +23,7 @@ import org.junit.Rule
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class SearchCharactersViewModelTest {
+class SearchRickMartyCharactersViewModelTest {
 
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
@@ -39,7 +39,7 @@ class SearchCharactersViewModelTest {
         val viewModel = SearchCharactersViewModel(repository)
         runCurrent()
 
-        assertEquals(characters, viewModel.uiState.value.characters)
+        assertEquals(characters, viewModel.uiState.value.rickMartyCharacters)
         assertFalse(viewModel.uiState.value.isLoading)
         assertNull(viewModel.uiState.value.errorMessage)
         coVerify(exactly = 1) {
@@ -51,7 +51,7 @@ class SearchCharactersViewModelTest {
     fun searchLoadingRetainsCharactersAndSuccessReplacesThem() = runTest {
         val original = characters("Rick Sanchez", 1)
         val filtered = characters("Rick", 2)
-        val pendingResult = CompletableDeferred<Result<Characters>>()
+        val pendingResult = CompletableDeferred<Result<RickMartyCharacters>>()
         val repository = mockk<SearchCharacterRepository>()
         coEvery {
             repository.fetchCharacters(any(), any(), any(), any())
@@ -70,14 +70,14 @@ class SearchCharactersViewModelTest {
         runCurrent()
 
         assertTrue(viewModel.uiState.value.isLoading)
-        assertEquals(original, viewModel.uiState.value.characters)
+        assertEquals(original, viewModel.uiState.value.rickMartyCharacters)
         assertNull(viewModel.uiState.value.errorMessage)
         assertEquals(" Rick ", viewModel.searchQuery.value)
 
         pendingResult.complete(Result.success(filtered))
         runCurrent()
 
-        assertEquals(filtered, viewModel.uiState.value.characters)
+        assertEquals(filtered, viewModel.uiState.value.rickMartyCharacters)
         assertFalse(viewModel.uiState.value.isLoading)
         assertNull(viewModel.uiState.value.errorMessage)
         coVerify(exactly = 1) {
@@ -95,7 +95,7 @@ class SearchCharactersViewModelTest {
             if (firstArg<String?>() == null) {
                 Result.success(original)
             } else {
-                Result.failure(IllegalStateException("Error fetching characters: 404 Not Found"))
+                Result.failure(IllegalStateException("Error fetching rickMartyCharacters: 404 Not Found"))
             }
         }
 
@@ -105,7 +105,7 @@ class SearchCharactersViewModelTest {
         advanceTimeBy(300)
         runCurrent()
 
-        assertEquals(original, viewModel.uiState.value.characters)
+        assertEquals(original, viewModel.uiState.value.rickMartyCharacters)
         assertFalse(viewModel.uiState.value.isLoading)
         assertEquals("Not found", viewModel.uiState.value.errorMessage)
     }
@@ -130,7 +130,7 @@ class SearchCharactersViewModelTest {
         advanceTimeBy(300)
         runCurrent()
 
-        assertEquals(original, viewModel.uiState.value.characters)
+        assertEquals(original, viewModel.uiState.value.rickMartyCharacters)
         assertEquals("offline", viewModel.uiState.value.errorMessage)
         assertFalse(viewModel.uiState.value.isLoading)
     }
@@ -145,8 +145,8 @@ class SearchCharactersViewModelTest {
         val viewModel = SearchCharactersViewModel(repository)
         runCurrent()
 
-        assertNull(viewModel.uiState.value.characters)
-        assertEquals("Unable to load characters", viewModel.uiState.value.errorMessage)
+        assertNull(viewModel.uiState.value.rickMartyCharacters)
+        assertEquals("Unable to load rickMartyCharacters", viewModel.uiState.value.errorMessage)
         assertFalse(viewModel.uiState.value.isLoading)
     }
 
@@ -182,7 +182,7 @@ class SearchCharactersViewModelTest {
         runCurrent()
 
         assertTrue(oldRequestCancelled)
-        assertEquals(latest, viewModel.uiState.value.characters)
+        assertEquals(latest, viewModel.uiState.value.rickMartyCharacters)
         assertFalse(viewModel.uiState.value.isLoading)
     }
 
@@ -202,10 +202,10 @@ class SearchCharactersViewModelTest {
         coVerify(exactly = 1) {
             repository.fetchCharacters(null, null, null, null)
         }
-        assertEquals(characters, viewModel.uiState.value.characters)
+        assertEquals(characters, viewModel.uiState.value.rickMartyCharacters)
     }
 
-    private fun characters(name: String, id: Int) = Characters(
+    private fun characters(name: String, id: Int) = RickMartyCharacters(
         info = Info(count = 1, pages = 1),
         results = listOf(
             CharacterResult(

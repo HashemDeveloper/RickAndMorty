@@ -9,7 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelStore
-import com.hashemdeveloper.rickandmorty.domain.models.Characters
+import com.hashemdeveloper.rickandmorty.domain.models.RickMartyCharacters
 import com.hashemdeveloper.rickandmorty.domain.models.Location
 import com.hashemdeveloper.rickandmorty.domain.models.Origin
 import com.hashemdeveloper.rickandmorty.domain.models.Result as Character
@@ -36,10 +36,10 @@ class SearchCharacterScreenTest {
 
     @Test
     fun initialLoading_showsSearchAndInitialProgressIndicators() {
-        val response = CompletableDeferred<kotlin.Result<Characters>>()
+        val response = CompletableDeferred<kotlin.Result<RickMartyCharacters>>()
         val viewModel = createViewModel { response.await() }
 
-        composeRule.setContent { themedScreen(viewModel) }
+        composeRule.setContent { ThemedScreen(viewModel) }
         waitUntil(viewModel) { it.isLoading }
 
         composeRule.onNode(hasSetTextAction()).assertExists()
@@ -52,7 +52,7 @@ class SearchCharacterScreenTest {
 
     @Test
     fun searchLoading_keepsListAndShowsInlineProgressInsteadOfClearButton() {
-        val pendingSearch = CompletableDeferred<kotlin.Result<Characters>>()
+        val pendingSearch = CompletableDeferred<kotlin.Result<RickMartyCharacters>>()
         val viewModel = createViewModel { query ->
             if (query == null) {
                 kotlin.Result.success(characters(character()))
@@ -61,8 +61,8 @@ class SearchCharacterScreenTest {
             }
         }
 
-        composeRule.setContent { themedScreen(viewModel) }
-        waitUntil(viewModel) { it.characters != null && !it.isLoading }
+        composeRule.setContent { ThemedScreen(viewModel) }
+        waitUntil(viewModel) { it.rickMartyCharacters != null && !it.isLoading }
         composeRule.onNodeWithText("Rick Sanchez").assertExists()
         composeRule.onNode(hasSetTextAction()).performTextInput("Morty")
         waitUntil(viewModel) { it.isLoading && viewModel.searchQuery.value == "Morty" }
@@ -78,7 +78,7 @@ class SearchCharacterScreenTest {
 
     @Test
     fun firstSearchLoading_doesNotShowFullscreenProgress() {
-        val pendingSearch = CompletableDeferred<kotlin.Result<Characters>>()
+        val pendingSearch = CompletableDeferred<kotlin.Result<RickMartyCharacters>>()
         val viewModel = createViewModel { query ->
             if (query == null) {
                 kotlin.Result.failure(IllegalStateException("Offline"))
@@ -87,7 +87,7 @@ class SearchCharacterScreenTest {
             }
         }
 
-        composeRule.setContent { themedScreen(viewModel) }
+        composeRule.setContent { ThemedScreen(viewModel) }
         waitUntil(viewModel) { it.errorMessage == "Offline" }
         composeRule.onNode(hasSetTextAction()).performTextInput("Nobody")
         waitUntil(viewModel) { it.isLoading && viewModel.searchQuery.value == "Nobody" }
@@ -110,8 +110,8 @@ class SearchCharacterScreenTest {
             }
         }
 
-        composeRule.setContent { themedScreen(viewModel) }
-        waitUntil(viewModel) { it.characters != null && !it.isLoading }
+        composeRule.setContent { ThemedScreen(viewModel) }
+        waitUntil(viewModel) { it.rickMartyCharacters != null && !it.isLoading }
         composeRule.onNode(hasSetTextAction()).performTextInput("Nobody")
         waitUntil(viewModel) { it.errorMessage == "Not found" }
 
@@ -125,7 +125,7 @@ class SearchCharacterScreenTest {
             kotlin.Result.failure(IllegalStateException("Offline"))
         }
 
-        composeRule.setContent { themedScreen(viewModel) }
+        composeRule.setContent { ThemedScreen(viewModel) }
         waitUntil(viewModel) { it.errorMessage == "Offline" }
 
         composeRule.onNodeWithContentDescription("Offline").assertExists()
@@ -139,8 +139,8 @@ class SearchCharacterScreenTest {
             kotlin.Result.success(characters(character()))
         }
 
-        composeRule.setContent { themedScreen(viewModel) }
-        waitUntil(viewModel) { it.characters != null && !it.isLoading }
+        composeRule.setContent { ThemedScreen(viewModel) }
+        waitUntil(viewModel) { it.rickMartyCharacters != null && !it.isLoading }
         composeRule.onNode(hasSetTextAction()).performTextInput("Morty")
         composeRule.waitUntil(5_000) { viewModel.searchQuery.value == "Morty" }
 
@@ -155,12 +155,12 @@ class SearchCharacterScreenTest {
             )
         }
 
-        composeRule.setContent { themedScreen(viewModel) }
-        waitUntil(viewModel) { it.characters != null && !it.isLoading }
+        composeRule.setContent { ThemedScreen(viewModel) }
+        waitUntil(viewModel) { it.rickMartyCharacters != null && !it.isLoading }
         composeRule.onNode(hasSetTextAction()).performTextInput("Morty")
         waitUntil(viewModel) {
             viewModel.searchQuery.value == "Morty" &&
-                it.characters?.results?.firstOrNull()?.name == "Morty Smith" &&
+                it.rickMartyCharacters?.results?.firstOrNull()?.name == "Morty Smith" &&
                 !it.isLoading
         }
         composeRule.onNodeWithContentDescription("Clear").performClick()
@@ -175,8 +175,8 @@ class SearchCharacterScreenTest {
             kotlin.Result.success(characters(character()))
         }
 
-        composeRule.setContent { themedScreen(viewModel) }
-        waitUntil(viewModel) { it.characters != null && !it.isLoading }
+        composeRule.setContent { ThemedScreen(viewModel) }
+        waitUntil(viewModel) { it.rickMartyCharacters != null && !it.isLoading }
 
         composeRule.onNodeWithText("Rick Sanchez").assertExists()
         composeRule.onNodeWithContentDescription("Species: Human").assertExists()
@@ -207,8 +207,8 @@ class SearchCharacterScreenTest {
             kotlin.Result.success(characters(sparseCharacter))
         }
 
-        composeRule.setContent { themedScreen(viewModel) }
-        waitUntil(viewModel) { it.characters != null && !it.isLoading }
+        composeRule.setContent { ThemedScreen(viewModel) }
+        waitUntil(viewModel) { it.rickMartyCharacters != null && !it.isLoading }
 
         composeRule.onNodeWithText("Unknown").assertExists()
         composeRule.onNodeWithContentDescription("Species:").assertDoesNotExist()
@@ -228,8 +228,8 @@ class SearchCharacterScreenTest {
             kotlin.Result.success(characters(character(status = "Dead")))
         }
 
-        composeRule.setContent { themedScreen(viewModel) }
-        waitUntil(viewModel) { it.characters != null && !it.isLoading }
+        composeRule.setContent { ThemedScreen(viewModel) }
+        waitUntil(viewModel) { it.rickMartyCharacters != null && !it.isLoading }
 
         composeRule.onNodeWithText("Rick Sanchez").assertExists()
         composeRule.onNodeWithContentDescription("Status: Dead").assertExists()
@@ -241,15 +241,15 @@ class SearchCharacterScreenTest {
             kotlin.Result.success(characters())
         }
 
-        composeRule.setContent { themedScreen(viewModel) }
-        waitUntil(viewModel) { it.characters != null && !it.isLoading }
+        composeRule.setContent { ThemedScreen(viewModel) }
+        waitUntil(viewModel) { it.rickMartyCharacters != null && !it.isLoading }
 
         composeRule.onNode(hasSetTextAction()).assertExists()
         composeRule.onNodeWithText("Rick Sanchez").assertDoesNotExist()
     }
 
     private fun createViewModel(
-        fetch: suspend (String?) -> kotlin.Result<Characters>
+        fetch: suspend (String?) -> kotlin.Result<RickMartyCharacters>
     ): SearchCharactersViewModel {
         val repository = object : SearchCharacterRepository {
             override suspend fun fetchCharacters(
@@ -257,7 +257,7 @@ class SearchCharacterScreenTest {
                 status: String?,
                 gender: String?,
                 species: String?
-            ): kotlin.Result<Characters> = fetch(name)
+            ): kotlin.Result<RickMartyCharacters> = fetch(name)
         }
         val viewModel = SearchCharactersViewModel(repository)
         val store = ViewModelStore().apply {
@@ -268,9 +268,9 @@ class SearchCharacterScreenTest {
     }
 
     @Composable
-    private fun themedScreen(viewModel: SearchCharactersViewModel) {
+    private fun ThemedScreen(viewModel: SearchCharactersViewModel) {
         RickAndMortyTheme {
-            SearchCharacterScreen(viewModel)
+            SearchCharacterScreen(action = mapOf(), viewModel = viewModel)
         }
     }
 
@@ -282,7 +282,7 @@ class SearchCharacterScreenTest {
     }
 
     private fun characters(vararg characters: Character) =
-        Characters(results = characters.toList())
+        RickMartyCharacters(results = characters.toList())
 
     private fun character(
         name: String = "Rick Sanchez",

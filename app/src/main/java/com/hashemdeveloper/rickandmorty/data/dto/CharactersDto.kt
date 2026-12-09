@@ -4,7 +4,7 @@ package com.hashemdeveloper.rickandmorty.data.dto
  * data class for the response from the API.
  *
  * @param info - contains information about the response, such as the number of results and pages.
- * @param results - a list of characters returned from the API.
+ * @param results - a list of rickMartyCharacters returned from the API.
  */
 data class CharactersDto(
     val info: Info ?= null,
