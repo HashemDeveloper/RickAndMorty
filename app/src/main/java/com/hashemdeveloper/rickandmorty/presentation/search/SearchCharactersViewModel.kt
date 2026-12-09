@@ -37,6 +37,9 @@ class SearchCharactersViewModel @Inject constructor(
         observeSearchQuery()
     }
 
+    /**
+     * Observe the search query and update the UI state accordingly.
+     */
     @OptIn(FlowPreview::class)
     private fun observeSearchQuery() {
         viewModelScope.launch {

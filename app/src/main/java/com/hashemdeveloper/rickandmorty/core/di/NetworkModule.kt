@@ -10,16 +10,28 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import javax.inject.Singleton
 
+/**
+ * Provides network-related dependencies such as [OkHttpClient], [Retrofit], and [RickMortyApiService]
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
+    /**
+     * Provides an instance of [OkHttpClient].
+     */
     @Provides
     @Singleton
     fun provideOkHttpClient(): OkHttpClient {
         return OkHttpClient.Builder().build()
     }
 
+    /**
+     * Provides an instance of [Retrofit].
+     *
+     * @param client The [OkHttpClient] instance used for network requests.
+     * @return An instance of [Retrofit].
+     */
     @Provides
     @Singleton
     fun provideRetrofit(client: OkHttpClient): Retrofit {
@@ -30,6 +42,12 @@ object NetworkModule {
             .build()
     }
 
+    /**
+     * Provides an instance of [RickMortyApiService].
+     *
+     * @param retrofit The [Retrofit] instance used to create the service.
+     * @return An instance of [RickMortyApiService].
+     */
     @Provides
     @Singleton
     fun provideRickMortyApiService(retrofit: Retrofit): RickMortyApiService {
